@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOS Loan Analytics Dashboard - Mockup</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 300;
+        }
+        
+        .country-selector {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .country-btn {
+            padding: 8px 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: transparent;
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .country-btn:hover, .country-btn.active {
+            background: white;
+            color: #2c3e50;
+        }
+        
+        .filters-section {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-group label {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .filter-group select, .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: white;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+        
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .stat-card .change {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .charts-section {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            text-align: center;
+        }
+        
+        .chart-canvas {
+            width: 100% !important;
+            height: 300px !important;
+        }
+        
+        .targets-breakdown {
+            grid-column: span 2;
+            margin-top: 20px;
+        }
+        
+        .targets-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .targets-table th, .targets-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .targets-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .individual-tag {
+            background: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .non-individual-tag {
+            background: #dc3545;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            .targets-breakdown {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏦 MCB Loan Analytics Dashboard</h1>
+            <div class="country-selector">
+                <button class="country-btn active" onclick="selectCountry('all')">All Countries</button>
+                <button class="country-btn" onclick="selectCountry('seychelles')">🇸🇨 Seychelles</button>
+                <button class="country-btn" onclick="selectCountry('maldives')">🇲🇻 Maldives</button>
+                <button class="country-btn" onclick="selectCountry('madagascar')">🇲🇬 Madagascar</button>
+            </div>
+        </div>
+        
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label>📅 From:</label>
+                <input type="date" value="2020-01-01">
+            </div>
+            <div class="filter-group">
+                <label>📅 To:</label>
+                <input type="date" value="2024-08-20">
+            </div>
+            <div class="filter-group">
+                <label>💰 Currency:</label>
+                <select>
+                    <option>All Currencies</option>
+                    <option>USD</option>
+                    <option>SCR</option>
+                    <option>MVR</option>
+                    <option>MGA</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>🎯 Target Type:</label>
+                <select>
+                    <option>All Targets</option>
+                    <option>Individual</option>
+                    <option>Non-Individual</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Statistics Cards -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <h3>Total Approved Loans</h3>
+                <div class="value" id="totalLoans">$2.5M</div>
+                <div class="change">↗️ +12% from last month</div>
+            </div>
+            <div class="stat-card">
+                <h3>Individual Targets</h3>
+                <div class="value" id="individualLoans">$1.8M</div>
+                <div class="change">↗️ +8% from last month</div>
+            </div>
+            <div class="stat-card">
+                <h3>Non-Individual Targets</h3>
+                <div class="value" id="nonIndividualLoans">$0.7M</div>
+                <div class="change">↗️ +25% from last month</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Targets</h3>
+                <div class="value" id="activeTargets">24</div>
+                <div class="change">Across 3 countries</div>
+            </div>
+        </div>
+        
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <!-- Individual vs Non-Individual Pie Chart -->
+            <div class="chart-container">
+                <div class="chart-title">Individual vs Non-Individual Distribution</div>
+                <canvas id="individualChart" class="chart-canvas"></canvas>
+            </div>
+            
+            <!-- Country Comparison Bar Chart -->
+            <div class="chart-container">
+                <div class="chart-title">Loan Approval by Country</div>
+                <canvas id="countryChart" class="chart-canvas"></canvas>
+            </div>
+            
+            <!-- Targets Breakdown Table -->
+            <div class="chart-container targets-breakdown">
+                <div class="chart-title">Top Performing Targets</div>
+                <table class="targets-table">
+                    <thead>
+                        <tr>
+                            <th>Target Code</th>
+                            <th>Target Name</th>
+                            <th>Type</th>
+                            <th>Country</th>
+                            <th>Approved Amount (USD)</th>
+                            <th>Loan Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1008</td>
+                            <td>MCB SELECT</td>
+                            <td><span class="individual-tag">Individual</span></td>
+                            <td>🇸🇨 Seychelles</td>
+                            <td>$485,000</td>
+                            <td>23</td>
+                        </tr>
+                        <tr>
+                            <td>1000</td>
+                            <td>MASS AFFLUENT</td>
+                            <td><span class="individual-tag">Individual</span></td>
+                            <td>🇲🇻 Maldives</td>
+                            <td>$432,000</td>
+                            <td>31</td>
+                        </tr>
+                        <tr>
+                            <td>2005</td>
+                            <td>CORPORATE</td>
+                            <td><span class="non-individual-tag">Non-Individual</span></td>
+                            <td>🇲🇻 Maldives</td>
+                            <td>$385,000</td>
+                            <td>8</td>
+                        </tr>
+                        <tr>
+                            <td>1004</td>
+                            <td>PERSONAL BANKING</td>
+                            <td><span class="individual-tag">Individual</span></td>
+                            <td>🇲🇻 Maldives</td>
+                            <td>$298,000</td>
+                            <td>42</td>
+                        </tr>
+                        <tr>
+                            <td>1001</td>
+                            <td>PERSONNEL MCB</td>
+                            <td><span class="individual-tag">Individual</span></td>
+                            <td>🇸🇨 Seychelles</td>
+                            <td>$267,000</td>
+                            <td>18</td>
+                        </tr>
+                        <tr>
+                            <td>TBD</td>
+                            <td>Madagascar Target 1</td>
+                            <td><span class="individual-tag">Individual</span></td>
+                            <td>🇲🇬 Madagascar</td>
+                            <td>$145,000</td>
+                            <td>12</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Individual vs Non-Individual Pie Chart
+        const individualCtx = document.getElementById('individualChart').getContext('2d');
+        const individualChart = new Chart(individualCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Individual Targets', 'Non-Individual Targets'],
+                datasets: [{
+                    data: [72, 28],
+                    backgroundColor: [
+                        '#28a745',
+                        '#dc3545'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    }
+                }
+            }
+        });
+
+        // Country Comparison Bar Chart
+        const countryCtx = document.getElementById('countryChart').getContext('2d');
+        const countryChart = new Chart(countryCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Seychelles', 'Maldives', 'Madagascar'],
+                datasets: [{
+                    label: 'Approved Loans (USD)',
+                    data: [1200000, 950000, 350000],
+                    backgroundColor: [
+                        '#667eea',
+                        '#764ba2',
+                        '#f093fb'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + (value/1000000).toFixed(1) + 'M';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Country selection function
+        function selectCountry(country) {
+            // Remove active class from all buttons
+            document.querySelectorAll('.country-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+            
+            // Update charts based on country selection
+            updateCharts(country);
+        }
+
+        function updateCharts(country) {
+            // This would normally make AJAX calls to update the charts
+            console.log('Updating charts for country:', country);
+            
+            // Simulate data update
+            if (country === 'seychelles') {
+                document.getElementById('totalLoans').textContent = '$1.2M';
+                document.getElementById('individualLoans').textContent = '$0.9M';
+                document.getElementById('nonIndividualLoans').textContent = '$0.3M';
+                document.getElementById('activeTargets').textContent = '16';
+            } else if (country === 'maldives') {
+                document.getElementById('totalLoans').textContent = '$0.95M';
+                document.getElementById('individualLoans').textContent = '$0.7M';
+                document.getElementById('nonIndividualLoans').textContent = '$0.25M';
+                document.getElementById('activeTargets').textContent = '8';
+            } else if (country === 'madagascar') {
+                document.getElementById('totalLoans').textContent = '$0.35M';
+                document.getElementById('individualLoans').textContent = '$0.25M';
+                document.getElementById('nonIndividualLoans').textContent = '$0.1M';
+                document.getElementById('activeTargets').textContent = 'TBD';
+            } else {
+                document.getElementById('totalLoans').textContent = '$2.5M';
+                document.getElementById('individualLoans').textContent = '$1.8M';
+                document.getElementById('nonIndividualLoans').textContent = '$0.7M';
+                document.getElementById('activeTargets').textContent = '24';
+            }
+        }
+    </script>
+</body>
+</html>
